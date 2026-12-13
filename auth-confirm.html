@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLOBAL LINK — Confirmation sécurisée</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#090909;color:#eee9df;font:15px/1.5 system-ui,sans-serif}.panel{width:min(100%,520px);padding:30px;background:#151411;border:1px solid #39352c;border-radius:14px}h1{font:400 32px Georgia,serif;margin:8px 0 12px}.muted{color:#aaa08e}label{display:block;margin:18px 0}input{display:block;width:100%;margin-top:7px;padding:13px;border-radius:7px;border:1px solid #494235;background:#090909;color:#fff;font:inherit}button{padding:13px 18px;border:0;border-radius:7px;background:#c5a66b;color:#17130d;font-weight:700;cursor:pointer}.error{color:#e79b8c;min-height:22px}.hidden{display:none!important}.eyebrow{font-size:11px;letter-spacing:.18em;color:#c5a66b}
+</style></head>
+<body><main class="panel">
+<p class="eyebrow">GLOBAL LINK · ACCÈS SÉCURISÉ</p>
+<h1 id="heading">Confirmer votre accès</h1>
+<p class="muted" id="intro">Le lien a été protégé contre l'ouverture automatique par les systèmes de sécurité des e-mails. Appuyez sur le bouton ci-dessous pour continuer.</p>
+<button id="confirm">Continuer vers Global Link</button>
+<section id="passwordPanel" class="hidden">
+<p class="muted">Choisissez maintenant un nouveau mot de passe (8 caractères minimum).</p>
+<label>Nouveau mot de passe<input id="password" type="password" autocomplete="new-password" minlength="8"></label>
+<button id="save">Enregistrer le mot de passe</button>
+</section>
+<p id="status" class="error" role="status"></p>
+</main>
+<script>
+const SUPABASE_URL='https://nzfnwnbkrfiylqsvlmvs.supabase.co';
+const KEY='sb_publishable_juaRB5AwJNajkQCwZwmM1w_7F7dBVqJ';
+const db=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const params=new URLSearchParams(location.search);
+const tokenHash=params.get('token_hash');
+const type=params.get('type');
+const $=id=>document.getElementById(id);
+let verified=false;
+if(!tokenHash||!['recovery','email'].includes(type)){
+ $('confirm').disabled=true;
+ $('status').textContent='Lien incomplet ou invalide. Retournez dans votre boîte mail et utilisez le message le plus récent.';
+}
+if(type==='recovery'){
+ $('heading').textContent='Réinitialiser le mot de passe';
+ $('confirm').textContent='Valider ma demande';
+}
+$('confirm').onclick=async()=>{
+ if(!tokenHash||!['recovery','email'].includes(type))return;
+ $('confirm').disabled=true;$('status').textContent='Vérification en cours…';
+ const {error}=await db.auth.verifyOtp({token_hash:tokenHash,type});
+ if(error){$('status').textContent='Le lien est invalide ou expiré. Demandez un nouveau message et ne cliquez qu’une seule fois sur son bouton.';$('confirm').disabled=false;return}
+ verified=true;$('confirm').classList.add('hidden');
+ if(type==='recovery'){$('passwordPanel').classList.remove('hidden');$('status').textContent='Demande confirmée. Définissez votre nouveau mot de passe.'}
+ else{$('status').textContent='Connexion confirmée. Ouverture de Global Link…';location.replace('./index.html')}
+};
+$('save').onclick=async()=>{
+ if(!verified){$('status').textContent='Confirmez d’abord votre demande.';return}
+ const password=$('password').value;
+ if(password.length<8){$('status').textContent='Le mot de passe doit contenir au moins 8 caractères.';return}
+ $('save').disabled=true;$('status').textContent='Enregistrement…';
+ const {error}=await db.auth.updateUser({password});
+ if(error){$('status').textContent='Échec : '+error.message;$('save').disabled=false;return}
+ $('status').textContent='Mot de passe mis à jour. Vous pouvez vous connecter.';
+ await db.auth.signOut();
+ setTimeout(()=>location.replace('./index.html'),1200);
+};
+</script></body></html>
