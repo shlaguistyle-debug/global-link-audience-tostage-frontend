@@ -11,7 +11,8 @@ An agent may report a custom instruction as applied only when its output has bee
 - Its response now explicitly reports `instruction_applied: false` while confirming only the predefined deterministic workflow.
 - The five existing agents do not yet call a generative model.
 - Specialist code currently does not consume `mission_instruction`.
-- SCOUT, BOOKING and MEDIA contain writes to artist statistics / market-data-related paths. These paths must be audited for provenance and confidence before any AI orchestration is allowed to write to them.
+- A source audit found SCOUT writes an `artist_scout_reports` record; BOOKING upserts `artist_opportunity_matches`; MEDIA reads artist statistics / market data and records its task. The inspected versions did not write to `artist_statistics` or `artist_market_data` (an earlier broad pattern match was too imprecise).
+- These existing write paths still need evidence-provenance and RLS review before any AI-generated output can be allowed to influence them.
 - DIRECTOR creates a pending founder approval. No external booking outreach is permitted without explicit founder approval.
 
 ## Target architecture
