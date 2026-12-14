@@ -1,6 +1,6 @@
 import {
   fromLiveRow,
-  fromMarketRow,
+  fromMarketRows,
   fromStatisticRow,
   isHttpsUrl,
   summarizeEvidence,
@@ -14,10 +14,10 @@ Deno.test("rejects non-HTTPS and malformed evidence URLs", () => {
 });
 
 Deno.test("market metrics need URL, source label and timestamp", () => {
-  const incomplete = fromMarketRow({ id: "m1", monthly_listeners: 1000, source_url: "https://example.test" });
+  const incomplete = fromMarketRows({ id: "m1", monthly_listeners: 1000, source_url: "https://example.test" })[0];
   if (incomplete.status !== "incomplete_provenance") throw new Error("Incomplete market row was promoted");
-  const complete = fromMarketRow({ id: "m2", monthly_listeners: 1000, source_url: "https://example.test", data_source: "Official source", recorded_at: "2026-12-01T10:00:00Z" });
-  if (complete.status !== "documented_pending_review") throw new Error("Complete market row status incorrect");
+  const complete = fromMarketRows({ id: "m2", monthly_listeners: 1000, engagement_rate: 0.05, source_url: "https://example.test", data_source: "Official source", recorded_at: "2026-12-01T10:00:00Z" });
+  if (complete.length !== 2 || complete[0].status !== "documented_pending_review" || complete[1].metric !== "engagement_rate") throw new Error("Market metrics were not separately preserved");
 });
 
 Deno.test("statistics need source URL and timestamp", () => {
@@ -36,7 +36,7 @@ Deno.test("live history requires both existing verified flag and HTTPS proof to 
 
 Deno.test("summary keeps evidence statuses separate", () => {
   const rows = [
-    fromMarketRow({ id: "m1", monthly_listeners: 1000, source_url: "https://example.test", data_source: "source", recorded_at: "2026-12-01" }),
+    ...fromMarketRows({ id: "m1", monthly_listeners: 1000, source_url: "https://example.test", data_source: "source", recorded_at: "2026-12-01" }),
     fromStatisticRow({ id: "s1", metric_name: "followers", metric_value: 500 }),
   ];
   const summary = summarizeEvidence(rows);
