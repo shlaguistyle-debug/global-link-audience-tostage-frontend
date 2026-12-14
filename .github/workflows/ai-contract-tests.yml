@@ -17,4 +17,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Run privacy and evidence tests
-        run: deno test --no-check supabase/functions/_shared/ai-contract.test.ts
+        run: deno test supabase/functions/_shared/ai-contract.test.ts
