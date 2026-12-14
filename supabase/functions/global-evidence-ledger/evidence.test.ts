@@ -32,16 +32,26 @@ Deno.test("reads the existing GLOBAL SCOUT research result shape without verifyi
       ],
       source_urls: ["https://youtube.com/@example"],
       releases: [{ title: "Single", date: "2026-01-01", source_url: "https://open.spotify.com/artist/example" }],
-      live_dates: [],
+      live_dates: [{
+        event: "Festival test",
+        venue: "Salle test",
+        city: "Paris",
+        date: "2025-05-10",
+        source_urls: ["https://example.test/event", "https://example.test/artist-credit"],
+      }],
       review_required: true,
     },
   });
-  if (rows.length !== 4) throw new Error("Existing research evidence was not fully inventoried");
+  if (rows.length !== 6) throw new Error("Existing research evidence was not fully inventoried");
   if (rows.some((row) => row.status !== "external_unverified")) {
     throw new Error("External research was incorrectly promoted to verified evidence");
   }
   if (rows[0].metric !== "monthly_listeners" || rows[0].value !== 58110) {
     throw new Error("Research metric fields were not preserved");
+  }
+  const live = rows.filter((row) => row.record_type === "external_live_reference");
+  if (live.length !== 2 || live.some((row) => row.city !== "Paris" || row.observed_at !== "2025-05-10")) {
+    throw new Error("Live-event city, date or source URLs were not preserved");
   }
 });
 
