@@ -169,6 +169,46 @@ export function fromExternalResult(task: Record<string, unknown>): EvidenceItem[
       }
     }
   }
+  const checkedSignals = Array.isArray(result.signals_checked) ? result.signals_checked : [];
+  for (const [i, candidate] of checkedSignals.entries()) {
+    if (candidate && typeof candidate === "object") {
+      const signal = candidate as Record<string, unknown>;
+      push(`checked_signal:${i}`, "external_city_signal_check", {
+        metric: typeof signal.classification === "string" ? signal.classification : "city_signal_check",
+        value: typeof signal.finding === "string" ? signal.finding : null,
+        source_type: signal.source,
+        url: signal.url,
+        observed_at: result.observed_at,
+      });
+    }
+  }
+
+  for (const [key, label] of [
+    ["shazam_chart_source", "Shazam chart snapshot source"],
+    ["track_identity", "Shazam track identity source"],
+    ["catalogue_source", "Artist catalogue source"],
+  ] as const) {
+    if (typeof result[key] === "string") {
+      push(`context_source:${key}`, "external_city_pulse_source", {
+        metric: key,
+        value: typeof result.city_evidence_status === "string" ? result.city_evidence_status : null,
+        source_type: label,
+        url: result[key],
+        observed_at: typeof result.shazam_chart_date === "string" ? result.shazam_chart_date : result.observed_at,
+      });
+    }
+  }
+
+  if (typeof result.shazam_result === "string") {
+    push("city_pulse_result", "external_city_pulse_finding", {
+      metric: typeof result.city_evidence_status === "string" ? result.city_evidence_status : "shazam_result",
+      value: result.shazam_result,
+      source_type: "GLOBAL LINK CITY PULSE result",
+      url: result.shazam_chart_source,
+      observed_at: typeof result.shazam_chart_date === "string" ? result.shazam_chart_date : result.observed_at,
+    });
+  }
+
   const sourceUrls = Array.isArray(result.source_urls) ? result.source_urls : [];
   for (const [i, url] of sourceUrls.entries()) {
     if (typeof url === "string") push(`source:${i}`, "external_source_reference", { url });
