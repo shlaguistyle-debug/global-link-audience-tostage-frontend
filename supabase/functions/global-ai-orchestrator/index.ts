@@ -58,7 +58,9 @@ function parseModelJson(content: unknown): AgentResult {
   if (typeof value.summary !== "string" || value.summary.length > 1800 ||
       !Array.isArray(value.findings) || value.findings.length > 12 ||
       !Array.isArray(value.unknowns) || value.unknowns.length > 20 ||
+      !value.unknowns.every((x) => typeof x === "string" && x.length <= 500) ||
       !Array.isArray(value.next_steps) || value.next_steps.length > 12 ||
+      !value.next_steps.every((x) => typeof x === "string" && x.length <= 500) ||
       typeof value.decision !== "string" || value.decision.length > 300) {
     throw new Error("Provider output did not match the GLOBAL LINK result schema.");
   }
@@ -187,6 +189,12 @@ Deno.serve(async (req) => {
       .from("profiles").select("id,slug,country,record_type,representation_status,test_status")
       .eq("slug", slug).maybeSingle();
     if (profileError || !profile) return json({ error: "Benchmark profile not found." }, 404);
+    // Fail closed: this runtime may only process explicitly isolated, non-represented benchmark records.
+    if (profile.representation_status !== "not_represented" ||
+        !["prepared", "pending"].includes(String(profile.test_status)) ||
+        !["public_data_benchmark", "emerging_artist_public_data_test"].includes(String(profile.record_type))) {
+      return json({ error: "Only isolated benchmark profiles are eligible for generative execution." }, 403);
+    }
 
     const { data: rows, error: evidenceError } = await admin.schema("gl_benchmark")
       .from("evidence").select("metric_key,metric_value,source_name,observed_at,caveat")
@@ -240,23 +248,27 @@ Deno.serve(async (req) => {
       ...specialistResults.map((item) => ({ agent_name: item.agent, output: item.result })),
       { agent_name: "GLOBAL DIRECTOR", output: director },
     ];
-    const saved = [];
-    for (const item of outputs) {
-      const enriched = {
+    const generatedAt = new Date().toISOString();
+    const records = outputs.map((item) => ({
+      profile_id: profile.id,
+      agent_name: item.agent_name,
+      run_status: "ai_completed",
+      output: {
         ...item.output,
         engine: "generative_ai",
         provider_id: providerId,
         model,
-        generated_at: new Date().toISOString(),
+        generated_at: generatedAt,
         evidence_registry: evidence.map((e) => ({ evidence_ref: e.evidence_ref, source_name: e.source_name, observed_at: e.observed_at })),
         external_actions_taken: false,
         production_artist_records_touched: false,
-      };
-      const { data: row, error: insertError } = await admin.schema("gl_benchmark").from("agent_runs")
-        .insert({ profile_id: profile.id, agent_name: item.agent_name, run_status: "ai_completed", output: enriched })
-        .select("id,agent_name,run_status,created_at").single();
-      if (insertError) throw new Error("Could not save an AI result: " + insertError.message);
-      saved.push(row);
+      },
+    }));
+    // One database statement keeps the five-agent run all-or-nothing.
+    const { data: saved, error: insertError } = await admin.schema("gl_benchmark").from("agent_runs")
+      .insert(records).select("id,agent_name,run_status,created_at");
+    if (insertError || !saved || saved.length !== 5) {
+      throw new Error("Could not atomically save all five AI results: " + (insertError?.message || "incomplete insert"));
     }
     return json({
       success: true,
