@@ -164,8 +164,8 @@ export function validateMissionInstruction(instruction: string): void {
   }
 }
 
-function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) &&
+function isStringArray(value: unknown, maxItems = 20): value is string[] {
+  return Array.isArray(value) && value.length <= maxItems &&
     value.every((item) => typeof item === "string" && item.length <= 500);
 }
 
@@ -173,7 +173,7 @@ function isStringArray(value: unknown): value is string[] {
  * Validate model output before it can be shown as an executable plan.
  * This module does not execute tasks or perform database writes.
  */
-export function validateMissionPlan(value: unknown): MissionPlan {
+export function validateMissionPlan(value: unknown, allowedEvidenceRefs: string[]): MissionPlan {
   if (!value || typeof value !== "object") {
     throw new Error("Mission plan must be an object.");
   }
@@ -196,7 +196,8 @@ export function validateMissionPlan(value: unknown): MissionPlan {
       typeof task.objective !== "string" ||
       task.objective.length < 5 || task.objective.length > 500 ||
       !isStringArray(task.requiredEvidence) ||
-      !isStringArray(task.forbiddenActions)
+      !isStringArray(task.forbiddenActions) ||
+      !task.requiredEvidence.every((ref) => allowedEvidenceRefs.includes(ref))
     ) {
       throw new Error("Specialist task failed validation.");
     }
@@ -252,5 +253,5 @@ export async function planMission(
     responseSchemaName: "global_link_mission_plan_v1",
   });
 
-  return validateMissionPlan(raw);
+  return validateMissionPlan(raw, context.metrics.map((metric) => metric.evidenceRef));
 }
