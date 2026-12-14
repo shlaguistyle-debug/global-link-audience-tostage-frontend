@@ -169,6 +169,20 @@ export function fromExternalResult(task: Record<string, unknown>): EvidenceItem[
       }
     }
   }
+  const excludedCandidates = Array.isArray(result.excluded_candidates) ? result.excluded_candidates : [];
+  for (const [i, candidate] of excludedCandidates.entries()) {
+    if (candidate && typeof candidate === "object") {
+      const excluded = candidate as Record<string, unknown>;
+      push(`excluded_candidate:${i}`, "external_excluded_candidate", {
+        metric: "excluded_from_artist_evidence",
+        value: typeof excluded.reason === "string" ? excluded.reason : "Candidate excluded during identity review",
+        source_type: "Candidate explicitly excluded by GLOBAL SCOUT",
+        url: excluded.url,
+        observed_at: result.observed_at,
+      });
+    }
+  }
+
   const checkedSignals = Array.isArray(result.signals_checked) ? result.signals_checked : [];
   for (const [i, candidate] of checkedSignals.entries()) {
     if (candidate && typeof candidate === "object") {
