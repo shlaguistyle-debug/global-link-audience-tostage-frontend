@@ -1,6 +1,7 @@
 import {
   fromLiveRow,
   fromMarketRows,
+  fromExternalResult,
   fromStatisticRow,
   isHttpsUrl,
   summarizeEvidence,
