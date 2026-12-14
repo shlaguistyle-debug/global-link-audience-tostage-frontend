@@ -47,10 +47,22 @@ Deno.test("reads the existing GLOBAL SCOUT research result shape without verifyi
         date: "2024-06-02",
         source_urls: ["https://example.test/archive"],
       }],
+      signals_checked: [{
+        url: "https://example.test/city-signal",
+        source: "Public catalog",
+        finding: "No city audience data found",
+        classification: "identity_catalog_only",
+      }],
+      shazam_chart_source: "https://example.test/shazam-chart",
+      track_identity: "https://example.test/track",
+      shazam_result: "No national chart signal in snapshot",
+      city_evidence_status: "no_national_shazam_signal_in_snapshot",
+      shazam_chart_date: "2026-12-13",
+      observed_at: "2026-12-14",
       review_required: true,
     },
   });
-  if (rows.length !== 7) throw new Error("Existing research evidence was not fully inventoried");
+  if (rows.length !== 11) throw new Error("Existing research evidence was not fully inventoried");
   if (rows.some((row) => row.status !== "external_unverified")) {
     throw new Error("External research was incorrectly promoted to verified evidence");
   }
@@ -64,6 +76,14 @@ Deno.test("reads the existing GLOBAL SCOUT research result shape without verifyi
   const findings = rows.filter((row) => row.record_type === "external_live_finding");
   if (findings.length !== 1 || findings[0].city !== "Lyon" || findings[0].observed_at !== "2024-06-02") {
     throw new Error("Nested live findings were not inventoried");
+  }
+  const citySignals = rows.filter((row) => row.record_type === "external_city_signal_check");
+  if (citySignals.length !== 1 || citySignals[0].source_url !== "https://example.test/city-signal") {
+    throw new Error("City Pulse source checks were not inventoried");
+  }
+  const shazam = rows.find((row) => row.record_type === "external_city_pulse_finding");
+  if (!shazam || shazam.observed_at !== "2026-12-13" || shazam.status !== "external_unverified") {
+    throw new Error("Shazam snapshot was not kept as dated, unverified evidence");
   }
 });
 
