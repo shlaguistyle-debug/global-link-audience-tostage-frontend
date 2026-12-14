@@ -59,10 +59,14 @@ Deno.test("reads the existing GLOBAL SCOUT research result shape without verifyi
       city_evidence_status: "no_national_shazam_signal_in_snapshot",
       shazam_chart_date: "2026-12-13",
       observed_at: "2026-12-14",
+      excluded_candidates: [{
+        url: "https://example.test/mismatched-profile",
+        reason: "Profile belongs to a different artist",
+      }],
       review_required: true,
     },
   });
-  if (rows.length !== 11) throw new Error("Existing research evidence was not fully inventoried");
+  if (rows.length !== 12) throw new Error("Existing research evidence was not fully inventoried");
   if (rows.some((row) => row.status !== "external_unverified")) {
     throw new Error("External research was incorrectly promoted to verified evidence");
   }
@@ -84,6 +88,10 @@ Deno.test("reads the existing GLOBAL SCOUT research result shape without verifyi
   const shazam = rows.find((row) => row.record_type === "external_city_pulse_finding");
   if (!shazam || shazam.observed_at !== "2026-12-13" || shazam.status !== "external_unverified") {
     throw new Error("Shazam snapshot was not kept as dated, unverified evidence");
+  }
+  const excluded = rows.find((row) => row.record_type === "external_excluded_candidate");
+  if (!excluded || excluded.status !== "external_unverified" || excluded.source_url !== "https://example.test/mismatched-profile") {
+    throw new Error("Explicitly excluded candidates were not retained for audit");
   }
 });
 
