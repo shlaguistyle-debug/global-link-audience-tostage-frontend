@@ -155,6 +155,15 @@ export function fromExternalResult(task: Record<string, unknown>): EvidenceItem[
           ...finding, metric: "public_monthly_listeners", value: finding.public_monthly_listeners,
           source_url: finding.profile_url, observed_at: finding.observation_date,
         });
+      } else if (Array.isArray(finding.source_urls) && finding.source_urls.length) {
+        for (const [j, url] of finding.source_urls.entries()) {
+          if (typeof url === "string") push(`finding:${i}:source:${j}`, "external_live_finding", {
+            ...finding, metric: typeof finding.type === "string" ? finding.type : "live_event",
+            value: typeof finding.event === "string" ? finding.event : null,
+            source_url: url, observed_at: finding.date,
+            source_type: typeof finding.venue === "string" ? finding.venue : "Live evidence finding",
+          });
+        }
       } else {
         push(`finding:${i}`, "external_identity_finding", finding);
       }
