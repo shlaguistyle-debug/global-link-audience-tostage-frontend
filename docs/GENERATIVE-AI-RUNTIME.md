@@ -5,10 +5,11 @@
 - JWT verification: enabled
 - Function version: 2
 - Scope: isolated `gl_benchmark` profiles only
+- Eligibility guard: `representation_status=not_represented`, `test_status` is `prepared` or `pending`, and `record_type` is allowlisted
 - Production artist tables: never read or written by this function
 - External actions: disabled; no booking outreach, email, contract, payment or social post
 - Model calls: four independent specialist calls followed by one GLOBAL DIRECTOR synthesis call
-- Persistence: five structured `ai_completed` outputs in `gl_benchmark.agent_runs`
+- Persistence: five structured `ai_completed` outputs in `gl_benchmark.agent_runs`, inserted atomically in one database statement
 
 ## Provider adapter
 The runtime uses a server-side OpenAI Chat Completions-compatible adapter. This is a transport contract, not an endorsement of any provider. A provider must not be enabled until its applicable terms, data retention, model training, subprocessors, DPA, EEA transfers and confidentiality protections have been reviewed and accepted.
@@ -45,6 +46,8 @@ The function sends only pseudonymized benchmark context, dated metric values, so
 - Every factual finding must cite a real evidence reference from the loaded profile.
 - Unknown evidence references reject the result.
 - Unknowns remain unknown; no automatic city potential score.
+- Only explicitly isolated benchmark profiles pass the runtime eligibility guard.
+- The five outputs are persisted atomically; partial five-agent runs are not accepted.
 - Model outputs are recommendations, not authoritative facts.
 - No production-table writes or external actions.
 - The frontend includes a separate button for generative execution and keeps the deterministic benchmark button clearly distinct.
