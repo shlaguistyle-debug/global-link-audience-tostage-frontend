@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   fromExternalResult,
   fromLiveRow,
-  fromMarketRow,
+  fromMarketRows,
   fromStatisticRow,
   summarizeEvidence,
 } from "./evidence.ts";
@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
     if (!artistQ.data) return reply({ error: "Artist not found" }, 404);
 
     const evidence = [
-      ...(marketQ.data || []).map((r: Record<string, unknown>) => fromMarketRow(r)),
+      ...(marketQ.data || []).flatMap((r: Record<string, unknown>) => fromMarketRows(r)),
       ...(statsQ.data || []).map((r: Record<string, unknown>) => fromStatisticRow(r)),
       ...(liveQ.data || []).map((r: Record<string, unknown>) => fromLiveRow(r)),
       ...(taskQ.data || []).flatMap((r: Record<string, unknown>) => fromExternalResult(r)),
