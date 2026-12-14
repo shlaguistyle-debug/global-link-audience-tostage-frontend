@@ -58,7 +58,7 @@ Deno.test("mission plan rejects evidence references not present in context", () 
   if (!rejected) throw new Error("Unknown evidence reference was accepted.");
 });
 
-Deno.test("provider is not called before explicit founder approval", async () => {
+Deno.test("provider is not called without explicit data-processing consent", async () => {
   let called = false;
   const provider: AIProvider = {
     providerId: "test-provider",
@@ -74,7 +74,7 @@ Deno.test("provider is not called before explicit founder approval", async () =>
       provider,
       "Prepare a safe analysis plan for this artist.",
       bundle.context,
-      { approved: false, providerId: "test-provider", termsReviewedAt: "2026-12-14T00:00:00Z" },
+      { approved: true, dataProcessingConsent: false, providerId: "test-provider", termsReviewedAt: "2026-12-14T00:00:00Z" },
     );
   } catch {
     rejected = true;
