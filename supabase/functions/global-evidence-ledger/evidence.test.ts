@@ -20,6 +20,30 @@ Deno.test("market metrics need URL, source label and timestamp", () => {
   if (complete.length !== 2 || complete[0].status !== "documented_pending_review" || complete[1].metric !== "engagement_rate") throw new Error("Market metrics were not separately preserved");
 });
 
+Deno.test("reads the existing GLOBAL SCOUT research result shape without verifying it", () => {
+  const rows = fromExternalResult({
+    id: "task-1",
+    created_at: "2026-12-14T10:00:00Z",
+    result: {
+      metrics: [
+        { metric: "monthly_listeners", value: 58110, platform: "Spotify", source_url: "https://open.spotify.com/artist/example", observed_at: "2026-12-14" },
+        { metric: "followers", value: 33067, platform: "Instagram", source_url: "https://instagram.com/example", observed_at: "2026-12-14" },
+      ],
+      source_urls: ["https://youtube.com/@example"],
+      releases: [{ title: "Single", date: "2026-01-01", source_url: "https://open.spotify.com/artist/example" }],
+      live_dates: [],
+      review_required: true,
+    },
+  });
+  if (rows.length !== 4) throw new Error("Existing research evidence was not fully inventoried");
+  if (rows.some((row) => row.status !== "external_unverified")) {
+    throw new Error("External research was incorrectly promoted to verified evidence");
+  }
+  if (rows[0].metric !== "monthly_listeners" || rows[0].value !== 58110) {
+    throw new Error("Research metric fields were not preserved");
+  }
+});
+
 Deno.test("statistics need source URL and timestamp", () => {
   const incomplete = fromStatisticRow({ id: "s1", metric_name: "followers", metric_value: 500 });
   if (incomplete.status !== "incomplete_provenance") throw new Error("Unprovenanced statistic promoted");
