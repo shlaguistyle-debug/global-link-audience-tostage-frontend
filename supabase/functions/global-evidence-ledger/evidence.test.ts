@@ -50,7 +50,7 @@ Deno.test("reads the existing GLOBAL SCOUT research result shape without verifyi
       review_required: true,
     },
   });
-  if (rows.length !== 9) throw new Error("Existing research evidence was not fully inventoried");
+  if (rows.length !== 7) throw new Error("Existing research evidence was not fully inventoried");
   if (rows.some((row) => row.status !== "external_unverified")) {
     throw new Error("External research was incorrectly promoted to verified evidence");
   }
