@@ -15,10 +15,10 @@ export type Specialist =
 export type Confidence = "high" | "medium" | "low" | "unknown";
 
 export interface EvidenceMetric {
+  evidenceRef: string;
   platform: string;
   metric: string;
   value: number | string;
-  sourceUrl: string;
   observedAt: string;
   confidence: Confidence;
 }
@@ -29,6 +29,12 @@ export interface MinimizedArtistContext {
   country?: string;
   metrics: EvidenceMetric[];
   missingFields: string[];
+}
+
+export interface MinimizedContextBundle {
+  context: MinimizedArtistContext;
+  /** Server-side only. Never include this registry in a provider request. */
+  evidenceRegistry: Record<string, { sourceUrl: string; observedAt: string }>;
 }
 
 export interface RawArtistForMinimization {
@@ -107,8 +113,9 @@ function safeConfidence(value?: string | null): Confidence {
 export function minimizeArtistContext(
   artist: RawArtistForMinimization,
   rows: RawMetricForMinimization[],
-): MinimizedArtistContext {
+): MinimizedContextBundle {
   const metrics: EvidenceMetric[] = [];
+  const evidenceRegistry: MinimizedContextBundle["evidenceRegistry"] = {};
   const missingFields: string[] = [];
 
   for (const row of rows.slice(0, MAX_METRICS)) {
@@ -122,14 +129,16 @@ export function minimizeArtistContext(
       continue;
     }
 
+    const evidenceRef = `evidence-${metrics.length + 1}`;
     metrics.push({
+      evidenceRef,
       platform: row.platform.slice(0, 40),
       metric: row.metric_name.slice(0, 60),
       value: row.metric_value,
-      sourceUrl: sourceUrl.slice(0, 500),
       observedAt,
       confidence: safeConfidence(row.confidence),
     });
+    evidenceRegistry[evidenceRef] = { sourceUrl: sourceUrl.slice(0, 500), observedAt };
   }
 
   if (!artist.genre) missingFields.push("genre");
@@ -137,11 +146,14 @@ export function minimizeArtistContext(
   if (metrics.length === 0) missingFields.push("verified_metrics");
 
   return {
-    subjectRef: `artist-${artist.id.slice(0, 8)}`,
-    ...(artist.genre ? { genre: artist.genre.slice(0, 100) } : {}),
-    ...(artist.country ? { country: artist.country.slice(0, 80) } : {}),
-    metrics,
-    missingFields: [...new Set(missingFields)],
+    context: {
+      subjectRef: "artist-subject",
+      ...(artist.genre ? { genre: artist.genre.slice(0, 100) } : {}),
+      ...(artist.country ? { country: artist.country.slice(0, 80) } : {}),
+      metrics,
+      missingFields: [...new Set(missingFields)],
+    },
+    evidenceRegistry,
   };
 }
 
@@ -219,8 +231,13 @@ export async function planMission(
   provider: AIProvider,
   instruction: string,
   context: MinimizedArtistContext,
+  approval: { approved: boolean; providerId: string; termsReviewedAt: string },
 ): Promise<MissionPlan> {
   validateMissionInstruction(instruction);
+  if (!approval.approved || approval.providerId !== provider.providerId ||
+      !Number.isFinite(Date.parse(approval.termsReviewedAt))) {
+    throw new Error("Provider use is blocked until the founder approves the reviewed provider terms.");
+  }
 
   const raw = await provider.generateStructured({
     systemInstruction:
