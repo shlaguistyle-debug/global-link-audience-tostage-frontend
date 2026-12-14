@@ -39,10 +39,18 @@ Deno.test("reads the existing GLOBAL SCOUT research result shape without verifyi
         date: "2025-05-10",
         source_urls: ["https://example.test/event", "https://example.test/artist-credit"],
       }],
+      findings: [{
+        type: "historical_live_performance",
+        event: "Festival archived",
+        venue: "Salle archived",
+        city: "Lyon",
+        date: "2024-06-02",
+        source_urls: ["https://example.test/archive"],
+      }],
       review_required: true,
     },
   });
-  if (rows.length !== 6) throw new Error("Existing research evidence was not fully inventoried");
+  if (rows.length !== 9) throw new Error("Existing research evidence was not fully inventoried");
   if (rows.some((row) => row.status !== "external_unverified")) {
     throw new Error("External research was incorrectly promoted to verified evidence");
   }
@@ -52,6 +60,10 @@ Deno.test("reads the existing GLOBAL SCOUT research result shape without verifyi
   const live = rows.filter((row) => row.record_type === "external_live_reference");
   if (live.length !== 2 || live.some((row) => row.city !== "Paris" || row.observed_at !== "2025-05-10")) {
     throw new Error("Live-event city, date or source URLs were not preserved");
+  }
+  const findings = rows.filter((row) => row.record_type === "external_live_finding");
+  if (findings.length !== 1 || findings[0].city !== "Lyon" || findings[0].observed_at !== "2024-06-02") {
+    throw new Error("Nested live findings were not inventoried");
   }
 });
 
