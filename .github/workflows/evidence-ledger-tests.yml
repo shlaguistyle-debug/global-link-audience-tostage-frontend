@@ -1,0 +1,20 @@
+name: GLOBAL LINK read-only evidence ledger tests
+
+on:
+  push:
+    branches: [read-only-evidence-ledger]
+  pull_request:
+    branches: [main]
+
+jobs:
+  evidence-ledger-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run read-only evidence classification tests
+        run: deno test supabase/functions/global-evidence-ledger/evidence.test.ts
