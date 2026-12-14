@@ -44,17 +44,24 @@ function item(input: Partial<EvidenceItem> & { evidence_ref: string }): Evidence
   };
 }
 
-export function fromMarketRow(row: Record<string, unknown>): EvidenceItem {
+export function fromMarketRows(row: Record<string, unknown>): EvidenceItem[] {
   const complete = isHttpsUrl(row.source_url) &&
     typeof row.data_source === "string" && Boolean(row.data_source.trim()) &&
     typeof row.recorded_at === "string" && Boolean(row.recorded_at);
-  return item({
-    evidence_ref: "market:" + String(row.id || "unknown"),
+  const fields = [
+    ["monthly_listeners", row.monthly_listeners],
+    ["audience_count", row.audience_count],
+    ["engagement_rate", row.engagement_rate],
+    ["growth_rate", row.growth_rate],
+  ] as const;
+  const populated = fields.filter(([, value]) => scalar(value) !== null);
+  const selected = populated.length ? populated : [["market_record", null] as const];
+  return selected.map(([metric, value]) => item({
+    evidence_ref: "market:" + String(row.id || "unknown") + ":" + metric,
     record_type: "artist_market_data",
     record_id: typeof row.id === "string" ? row.id : null,
-    metric: "monthly_listeners/audience/engagement/growth",
-    value: scalar(row.monthly_listeners) ?? scalar(row.audience_count) ??
-      scalar(row.engagement_rate) ?? scalar(row.growth_rate),
+    metric,
+    value: scalar(value),
     platform: typeof row.platform === "string" ? row.platform : null,
     city: typeof row.city === "string" ? row.city : null,
     country: typeof row.country === "string" ? row.country : null,
@@ -62,7 +69,7 @@ export function fromMarketRow(row: Record<string, unknown>): EvidenceItem {
     source_label: typeof row.data_source === "string" ? row.data_source : null,
     source_url: typeof row.source_url === "string" ? row.source_url : null,
     status: complete ? "documented_pending_review" : "incomplete_provenance",
-  });
+  }));
 }
 
 export function fromStatisticRow(row: Record<string, unknown>): EvidenceItem {
