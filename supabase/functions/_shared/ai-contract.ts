@@ -232,10 +232,16 @@ export async function planMission(
   provider: AIProvider,
   instruction: string,
   context: MinimizedArtistContext,
-  approval: { approved: boolean; providerId: string; termsReviewedAt: string },
+  approval: {
+    approved: boolean;
+    dataProcessingConsent: boolean;
+    providerId: string;
+    termsReviewedAt: string;
+  },
 ): Promise<MissionPlan> {
   validateMissionInstruction(instruction);
-  if (!approval.approved || approval.providerId !== provider.providerId ||
+  if (!approval.approved || !approval.dataProcessingConsent ||
+      approval.providerId !== provider.providerId ||
       !Number.isFinite(Date.parse(approval.termsReviewedAt))) {
     throw new Error("Provider use is blocked until the founder approves the reviewed provider terms.");
   }
