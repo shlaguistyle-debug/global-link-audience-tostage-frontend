@@ -51,7 +51,7 @@ Deno.serve(async (req: Request) => {
       db.from("artist_market_data").select("id,platform,country,city,audience_count,monthly_listeners,engagement_rate,growth_rate,source_url,data_source,confidence,recorded_at").eq("artist_id", body.artist_id).order("recorded_at", { ascending: false }).limit(200),
       db.from("artist_statistics").select("id,platform,metric_name,metric_value,city,country,recorded_at,source").eq("artist_id", body.artist_id).order("recorded_at", { ascending: false }).limit(200),
       db.from("artist_live_history").select("id,event_name,venue_name,event_type,city,country,event_date,venue_capacity,tickets_sold,attendance,evidence_url,data_verified").eq("artist_id", body.artist_id).order("event_date", { ascending: false }).limit(200),
-      db.from("agent_tasks").select("id,task_type,result,created_at").eq("artist_id", body.artist_id).eq("agent_name", "GLOBAL SCOUT").in("task_type", ["firecrawl_agent_research","firecrawl_evidence_collection","city_pulse_pilot","city_pulse_chart_validation","city_pulse_shazam_france"]).order("created_at", { ascending: false }).limit(10),
+      db.from("agent_tasks").select("id,task_type,result,created_at").eq("artist_id", body.artist_id).eq("agent_name", "GLOBAL SCOUT").in("task_type", ["firecrawl_agent_research","firecrawl_live_evidence_review","firecrawl_spotify_identity_review","city_pulse_pilot","city_pulse_chart_validation","city_pulse_shazam_france","audience_and_market_analysis"]).order("created_at", { ascending: false }).limit(10),
       db.from("artist_scout_reports").select("id,created_at,status,confidence,total_score,source_references,missing_data").eq("artist_id", body.artist_id).order("created_at", { ascending: false }).limit(5),
     ]);
 
