@@ -12,6 +12,8 @@
 <label>Nom d’artiste<input id="intakeName" maxlength="160" placeholder="Nom de scène"></label>
 <label>Genre musical<input id="intakeGenre" maxlength="120" placeholder="Rap, R&B, afro-pop…"></label>
 <label>Ville d’ancrage<input id="intakeCity" maxlength="120" placeholder="Ville en France"></label>
+<label>Audience par ville (une ligne par ville : Ville|Pays|plateforme|nombre)<textarea id="intakeCityMarkets" rows="4" placeholder="Paris|France|spotify|12500&#10;Lyon|France|instagram|8400&#10;Bruxelles|Belgique|spotify|3200"></textarea></label>
+<p class="footnote">N’indiquer que des chiffres observés et sourcés. Spotify = auditeurs mensuels ; autres plateformes = abonnés / audience.</p>
 <label>Profil Spotify (URL)<input id="intakeSpotify" type="url" placeholder="https://open.spotify.com/artist/…"></label>
 <label>Instagram officiel (URL)<input id="intakeInstagram" type="url" placeholder="https://www.instagram.com/…"></label>
 <label>YouTube officiel (URL)<input id="intakeYoutube" type="url" placeholder="https://www.youtube.com/@…"></label>
@@ -79,12 +81,16 @@ $('createArtistDossier').onclick=async()=>{
  if(urls.some(u=>!valid(u))){status.textContent='Un lien de réseau social est invalide.';return}
  const listeners=Number($('intakeListeners').value)||0,ig=Number($('intakeIG').value)||0,tt=Number($('intakeTikTok').value)||0,views=Number($('intakeViews').value)||0;
  const notes=$('intakeNotes').value.trim();
+ const cityMarketLines=$('intakeCityMarkets').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const cityMarkets=[];
+ for(const line of cityMarketLines){const parts=line.split('|').map(x=>x.trim());if(parts.length!==4){status.textContent='Format invalide : utilisez Ville|Pays|plateforme|nombre.';return}const [city,country,platform,rawValue]=parts;const value=Number(rawValue);if(!city||!country||!['spotify','instagram','tiktok','youtube','shazam'].includes(platform.toLowerCase())||!Number.isFinite(value)||value<=0){status.textContent='Ligne invalide : vérifiez ville, pays, plateforme et chiffre.';return}cityMarkets.push({city,country,platform:platform.toLowerCase(),value})}
  const {data:artist,error}=await db.from('artists').insert({user_id:null,created_by:currentUser.id,artist_name:name,genre:$('intakeGenre').value.trim()||null,country:'France',city:$('intakeCity').value.trim()||null,spotify_url:$('intakeSpotify').value.trim()||null,instagram_url:$('intakeInstagram').value.trim()||null,youtube_url:$('intakeYoutube').value.trim()||null,tiktok_url:$('intakeTiktok').value.trim()||null,biography:'DOSSIER DE RECHERCHE GLOBAL LINK — données publiques, sans mandat ni représentation. '+notes}).select('id,artist_name').single();
  if(error||!artist){status.textContent='Création impossible : '+(error?.message||'erreur inconnue');return}
  const now=new Date().toISOString(),market=[];
  if(listeners>0)market.push({artist_id:artist.id,platform:'spotify',country:'France',monthly_listeners:listeners,source_url:source,data_source:'Source publique tierce — relevé manuel',confidence:'medium',notes,recorded_by:currentUser.id,recorded_at:now});
  if(ig>0)market.push({artist_id:artist.id,platform:'instagram',country:'France',audience_count:ig,source_url:source,data_source:'Source publique tierce — relevé manuel',confidence:'medium',notes,recorded_at:now});
  if(tt>0)market.push({artist_id:artist.id,platform:'tiktok',country:'France',audience_count:tt,source_url:source,data_source:'Source publique tierce — relevé manuel',confidence:'medium',notes,recorded_at:now});
+ for(const m of cityMarkets){market.push({artist_id:artist.id,city:m.city,country:m.country,platform:m.platform,audience_count:m.platform==='spotify'?null:m.value,monthly_listeners:m.platform==='spotify'?m.value:null,source_url:source,data_source:'Source publique tierce — relevé manuel par ville',confidence:'medium',notes,recorded_by:currentUser.id,recorded_at:now})}
  if(market.length){const {error:e}=await db.from('artist_market_data').insert(market);if(e){status.textContent='Profil créé, mais données d’audience non enregistrées : '+e.message;await loadArtists();return}}
  const stats=[];
  if(listeners>0)stats.push({artist_id:artist.id,platform:'spotify',metric_name:'monthly_listeners',metric_value:listeners,country:'France',recorded_at:now,source,notes});
@@ -93,7 +99,7 @@ $('createArtistDossier').onclick=async()=>{
  if(views>0)stats.push({artist_id:artist.id,platform:'tiktok',metric_name:'video_views',metric_value:views,country:'France',recorded_at:now,source,notes});
  if(stats.length){const {error:e}=await db.from('artist_statistics').insert(stats);if(e){status.textContent='Profil créé, mais certaines statistiques ne sont pas enregistrées : '+e.message;await loadArtists();return}}
  status.textContent='Dossier créé : '+artist.artist_name+'. Il est maintenant disponible pour le test des cinq agents.';
- ['intakeName','intakeGenre','intakeCity','intakeSpotify','intakeInstagram','intakeYoutube','intakeTiktok','intakeSource','intakeListeners','intakeIG','intakeTikTok','intakeViews','intakeNotes'].forEach(id=>$(id).value='');
+ ['intakeName','intakeGenre','intakeCity','intakeSpotify','intakeInstagram','intakeYoutube','intakeTiktok','intakeSource','intakeListeners','intakeIG','intakeTikTok','intakeViews','intakeNotes','intakeCityMarkets'].forEach(id=>$(id).value='');
  await loadArtists();$('artistSelect').value=artist.id;
 };$('openWorkflow').onclick=()=>window.open('workflow.html','_blank','noopener');$('runDirector').onclick=async()=>{const id=$('artistSelect').value;if(!id){$('runStatus').textContent='Sélectionnez un artiste.';return}$('runStatus').textContent='Exécution en cours…';$('result').classList.add('hidden');const {data,error}=await db.functions.invoke('global-director',{body:{artist_id:id}});if(error){$('runStatus').textContent='Échec : '+error.message;return}$('runStatus').textContent=data?.success?'Analyses terminées. Dossier envoyé en validation Direction. Ouvrez le contrôle des validations.':'Workflow non terminé : '+(data?.message||data?.error||'voir le rapport');$('result').textContent=JSON.stringify(data,null,2);$('result').classList.remove('hidden');await loadDirectionDashboard()};
 (async()=>{const {data:{session}}=await db.auth.getSession();const hp=new URLSearchParams(location.hash.slice(1));const qp=new URLSearchParams(location.search);const recovery=hp.get('type')==='recovery'||qp.get('type')==='recovery';const authError=hp.get('error_description')||qp.get('error_description');if(authError)$('loginError').textContent=authError.replace(/\+/g,' ');if(session&&recovery)show('recovery');else if(session)await enter(session.user);db.auth.onAuthStateChange(async(e,s)=>{if(e==='PASSWORD_RECOVERY'){show('recovery');return}if(s&&e!=='INITIAL_SESSION')await enter(s.user);else if(!s)show('login')})})();
