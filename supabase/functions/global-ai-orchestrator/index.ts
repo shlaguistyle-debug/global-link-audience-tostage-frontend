@@ -48,7 +48,12 @@ function validateEndpoint(raw: string): string {
 }
 function parseModelJson(content: unknown): AgentResult {
   if (typeof content !== "string") throw new Error("Provider returned no text content.");
-  const clean = content.trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
+  let clean = content.trim();
+  if (clean.startsWith("```")) {
+    const firstLineBreak = clean.indexOf("\n");
+    clean = firstLineBreak >= 0 ? clean.slice(firstLineBreak + 1) : clean.slice(3);
+    if (clean.endsWith("```")) clean = clean.slice(0, -3);
+  }
   const value = JSON.parse(clean) as Record<string, unknown>;
   if (typeof value.summary !== "string" || value.summary.length > 1800 ||
       !Array.isArray(value.findings) || value.findings.length > 12 ||
