@@ -124,8 +124,12 @@ export function fromExternalResult(task: Record<string, unknown>): EvidenceItem[
       metric: typeof candidate.metric === "string" ? candidate.metric : null,
       value: scalar(candidate.value),
       platform: typeof candidate.platform === "string" ? candidate.platform : null,
+      city: typeof candidate.city === "string" ? candidate.city : null,
+      country: typeof candidate.country === "string" ? candidate.country : null,
       observed_at: typeof candidate.observed_at === "string" ? candidate.observed_at :
         typeof candidate.observation_date === "string" ? candidate.observation_date :
+        typeof candidate.date === "string" ? candidate.date :
+        typeof candidate.event_date === "string" ? candidate.event_date :
         typeof candidate.fetchedAt === "string" ? candidate.fetchedAt : collectedAt,
       source_label: typeof candidate.source_type === "string" ? candidate.source_type :
         typeof candidate.title === "string" ? candidate.title :
@@ -165,11 +169,22 @@ export function fromExternalResult(task: Record<string, unknown>): EvidenceItem[
     for (const [i, candidate] of rows.entries()) {
       if (candidate && typeof candidate === "object") {
         const row = candidate as Record<string, unknown>;
-        push(`${key}:${i}`, key === "releases" ? "external_release_reference" : "external_live_reference", {
-          ...row, metric: key === "releases" ? "release" : "live_event",
-          value: typeof row.title === "string" ? row.title : typeof row.event_name === "string" ? row.event_name : null,
+        const nestedSources = Array.isArray(row.source_urls) ? row.source_urls : [];
+        const common = {
+          ...row,
+          metric: key === "releases" ? "release" : "live_event",
+          value: typeof row.title === "string" ? row.title : typeof row.event === "string" ? row.event :
+            typeof row.event_name === "string" ? row.event_name : null,
           observed_at: typeof row.date === "string" ? row.date : row.event_date,
-        });
+          source_type: typeof row.venue === "string" ? row.venue : key,
+        };
+        if (nestedSources.length) {
+          for (const [j, url] of nestedSources.entries()) {
+            if (typeof url === "string") push(`${key}:${i}:source:${j}`, key === "releases" ? "external_release_reference" : "external_live_reference", { ...common, source_url: url });
+          }
+        } else {
+          push(`${key}:${i}`, key === "releases" ? "external_release_reference" : "external_live_reference", common);
+        }
       }
     }
   }
