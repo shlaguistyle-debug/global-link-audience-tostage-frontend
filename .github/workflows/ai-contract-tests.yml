@@ -1,0 +1,20 @@
+name: GLOBAL LINK AI contract tests
+
+on:
+  push:
+    branches: [ai-foundation]
+  pull_request:
+    branches: [main]
+
+jobs:
+  deno-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run privacy and evidence tests
+        run: deno test supabase/functions/_shared/ai-contract.test.ts
