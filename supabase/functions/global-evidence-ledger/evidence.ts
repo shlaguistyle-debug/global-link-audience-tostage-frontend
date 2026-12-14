@@ -117,36 +117,75 @@ export function fromExternalResult(task: Record<string, unknown>): EvidenceItem[
   const out: EvidenceItem[] = [];
   const taskId = typeof task.id === "string" ? task.id : "unknown";
   const collectedAt = typeof task.created_at === "string" ? task.created_at : null;
+  const push = (suffix: string, type: string, candidate: Record<string, unknown>, defaults: Record<string, unknown> = {}) => {
+    out.push(item({
+      evidence_ref: `external:${taskId}:${suffix}`,
+      record_type: type,
+      metric: typeof candidate.metric === "string" ? candidate.metric : null,
+      value: scalar(candidate.value),
+      platform: typeof candidate.platform === "string" ? candidate.platform : null,
+      observed_at: typeof candidate.observed_at === "string" ? candidate.observed_at :
+        typeof candidate.observation_date === "string" ? candidate.observation_date :
+        typeof candidate.fetchedAt === "string" ? candidate.fetchedAt : collectedAt,
+      source_label: typeof candidate.source_type === "string" ? candidate.source_type :
+        typeof candidate.title === "string" ? candidate.title :
+        typeof candidate.profile_name === "string" ? candidate.profile_name :
+        typeof defaults.source_label === "string" ? defaults.source_label : type,
+      source_url: typeof candidate.source_url === "string" ? candidate.source_url :
+        typeof candidate.profile_url === "string" ? candidate.profile_url :
+        typeof candidate.url === "string" ? candidate.url : null,
+      status: "external_unverified",
+    }));
+  };
+
+  const metrics = Array.isArray(result.metrics) ? result.metrics : [];
+  for (const [i, candidate] of metrics.entries()) {
+    if (candidate && typeof candidate === "object") push(`metric:${i}`, "external_research_metric", candidate as Record<string, unknown>);
+  }
+  const findings = Array.isArray(result.findings) ? result.findings : [];
+  for (const [i, candidate] of findings.entries()) {
+    if (candidate && typeof candidate === "object") {
+      const finding = candidate as Record<string, unknown>;
+      if (scalar(finding.public_monthly_listeners) !== null) {
+        push(`finding:${i}`, "external_identity_finding", {
+          ...finding, metric: "public_monthly_listeners", value: finding.public_monthly_listeners,
+          source_url: finding.profile_url, observed_at: finding.observation_date,
+        });
+      } else {
+        push(`finding:${i}`, "external_identity_finding", finding);
+      }
+    }
+  }
+  const sourceUrls = Array.isArray(result.source_urls) ? result.source_urls : [];
+  for (const [i, url] of sourceUrls.entries()) {
+    if (typeof url === "string") push(`source:${i}`, "external_source_reference", { url });
+  }
+  for (const key of ["releases", "live_dates"] as const) {
+    const rows = Array.isArray(result[key]) ? result[key] : [];
+    for (const [i, candidate] of rows.entries()) {
+      if (candidate && typeof candidate === "object") {
+        const row = candidate as Record<string, unknown>;
+        push(`${key}:${i}`, key === "releases" ? "external_release_reference" : "external_live_reference", {
+          ...row, metric: key === "releases" ? "release" : "live_event",
+          value: typeof row.title === "string" ? row.title : typeof row.event_name === "string" ? row.event_name : null,
+          observed_at: typeof row.date === "string" ? row.date : row.event_date,
+        });
+      }
+    }
+  }
+
   const searches = Array.isArray(result.searches) ? result.searches : [];
   for (const [i, search] of searches.entries()) {
     if (!search || typeof search !== "object") continue;
     const results = Array.isArray((search as Record<string, unknown>).results)
       ? (search as Record<string, unknown>).results as unknown[] : [];
     for (const [j, candidate] of results.entries()) {
-      if (!candidate || typeof candidate !== "object") continue;
-      const r = candidate as Record<string, unknown>;
-      out.push(item({
-        evidence_ref: `external:${taskId}:search:${i}:${j}`,
-        record_type: "external_web_result",
-        observed_at: collectedAt,
-        source_label: typeof r.title === "string" ? r.title : "Web search result",
-        source_url: typeof r.url === "string" ? r.url : null,
-        status: "external_unverified",
-      }));
+      if (candidate && typeof candidate === "object") push(`search:${i}:${j}`, "external_web_result", candidate as Record<string, unknown>);
     }
   }
   const pages = Array.isArray(result.pages) ? result.pages : [];
   for (const [i, candidate] of pages.entries()) {
-    if (!candidate || typeof candidate !== "object") continue;
-    const r = candidate as Record<string, unknown>;
-    out.push(item({
-      evidence_ref: `external:${taskId}:page:${i}`,
-      record_type: "external_scraped_page",
-      observed_at: typeof r.fetchedAt === "string" ? r.fetchedAt : collectedAt,
-      source_label: typeof r.title === "string" ? r.title : "Scraped page",
-      source_url: typeof r.url === "string" ? r.url : null,
-      status: "external_unverified",
-    }));
+    if (candidate && typeof candidate === "object") push(`page:${i}`, "external_scraped_page", candidate as Record<string, unknown>);
   }
   return out;
 }
