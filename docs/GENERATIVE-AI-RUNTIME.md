@@ -3,7 +3,7 @@
 ## Deployed component
 - Supabase Edge Function: `global-ai-orchestrator`
 - JWT verification: enabled
-- Function version: 2
+- Function version: 3
 - Scope: isolated `gl_benchmark` profiles only
 - Eligibility guard: `representation_status=not_represented`, `test_status` is `prepared` or `pending`, and `record_type` is allowlisted
 - Production artist tables: never read or written by this function
@@ -53,4 +53,4 @@ The function sends only pseudonymized benchmark context, dated metric values, so
 - The frontend includes a separate button for generative execution and keeps the deterministic benchmark button clearly distinct.
 
 ## Current status
-The secure runtime and frontend control are deployed/committed. Actual generative execution is **not active** until a provider has passed privacy review and the required server-side secrets are configured. This is intentional and prevents accidental disclosure or unapproved spending.
+Supabase Edge Function `global-ai-orchestrator` is ACTIVE, version 3, with JWT verification enabled. The frontend control and this documentation are merged into the GitHub `main` branch; publication of the static GitHub Pages site is a separate step and has not been verified here. CI runs the privacy/evidence contract tests and `deno check` against the actual orchestrator entrypoint. Actual generative execution is **not active** until a provider has passed privacy review and the required server-side secrets are configured. This is intentional and prevents accidental disclosure or unapproved spending.
