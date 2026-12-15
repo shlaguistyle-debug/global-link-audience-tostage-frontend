@@ -34,7 +34,7 @@
 <label>Signal de buzz (vues d’une vidéo)<input id="intakeViews" type="number" min="0" placeholder="Nombre de vues vérifié"></label>
 <label>Notes et limites de vérification<textarea id="intakeNotes" rows="3" placeholder="Date du relevé, contexte, informations encore inconnues…"></textarea></label>
 <button id="createArtistDossier">Créer le dossier de recherche</button><p id="intakeStatus" class="muted"></p></section>
-<section class="panel" id="benchmarkPanel"><p class="eyebrow">LABORATOIRE PRIVÉ · BENCHMARK</p><h2>Tests des cinq agents</h2><p class="muted">Profils de référence isolés des dossiers artistes représentés. Les analyses sont fondées sur les preuves disponibles ; aucun score ville n’est inventé et aucun contact externe n’est envoyé.</p><div id="benchmarkSummary" class="stats"><article class="stat"><small>PROFILS</small><strong>—</strong></article><article class="stat"><small>EXÉCUTIONS</small><strong>—</strong></article><article class="stat"><small>PREUVES</small><strong>—</strong></article></div><div id="benchmarkProfiles" class="result">Chargement du benchmark…</div><label for="benchmarkProfileSelect">Profil à analyser avec l’IA</label><select id="benchmarkProfileSelect" class="secondary" style="width:100%;margin:8px 0"></select><button id="runGenerativeAgents" class="primary" type="button">Lancer les 5 agents IA génératifs</button><p id="generativeStatus" class="muted" aria-live="polite">Exécution bloquée tant que le fournisseur IA n’a pas été validé et configuré côté serveur.</p><button id="runBenchmark" class="secondary" type="button">Relancer le benchmark déterministe</button><p id="benchmarkStatus" class="muted" aria-live="polite">Les résultats enregistrés apparaîtront ici.</p></section>
+<section class="panel" id="benchmarkPanel"><p class="eyebrow">LABORATOIRE PRIVÉ · BENCHMARK</p><h2>Tests des cinq agents</h2><p class="muted">Profils de référence isolés des dossiers artistes représentés. Les analyses sont fondées sur les preuves disponibles ; aucun score ville n’est inventé et aucun contact externe n’est envoyé.</p><div id="benchmarkSummary" class="stats"><article class="stat"><small>PROFILS</small><strong>—</strong></article><article class="stat"><small>EXÉCUTIONS</small><strong>—</strong></article><article class="stat"><small>PREUVES</small><strong>—</strong></article></div><div id="benchmarkProfiles" class="result">Chargement du benchmark…</div><label for="benchmarkProfileSelect">Profil à analyser avec l’IA</label><select id="benchmarkProfileSelect" class="secondary" style="width:100%;margin:8px 0"></select><button id="runGenerativeAgents" class="primary" type="button">Lancer les 5 agents IA génératifs</button><p id="generativeStatus" class="muted" aria-live="polite">Exécution bloquée tant que le fournisseur IA n’a pas été validé et configuré côté serveur.</p><p id="benchmarkStatus" class="muted" aria-live="polite">Les exécutions déterministes génériques ont été retirées. Seules les recherches sourcées et les exécutions IA réellement confirmées sont affichées comme résultats.</p></section>
 <section class="panel" id="livePanel"><p class="eyebrow">DONNÉES EN DIRECT</p><h2>Vue de Direction</h2><p class="muted" id="dashboardUpdated">Chargement des données réelles…</p><div class="stats" id="liveKpis"></div><h2>État des cinq agents</h2><div id="agentStatuses" class="agents result">Chargement…</div><p class="footnote">Lecture des résultats : le score MEDIA mesure uniquement la complétude du dossier et la traçabilité des preuves, jamais la popularité. Les salles BOOKING sans preuve locale ou compatibilité musicale spécifique restent des pistes de répertoire, pas des recommandations personnalisées.</p><h2>Dernières tâches des agents</h2><div id="recentTasks" class="result">Chargement…</div><h2>Validations en attente</h2><div id="pendingApprovals" class="result">Chargement…</div><h2>Derniers rapports SCOUT</h2><div id="recentScoutReports" class="result">Chargement…</div><h2>Veille réputation — mentions récentes</h2><div id="recentPublicMentions" class="result">Chargement…</div><h2>Opportunités enregistrées</h2><div id="verifiedOpportunities" class="result">Chargement…</div><button id="refreshDashboard" class="secondary small">Actualiser les données</button></section><section class="panel"><p class="eyebrow">ÉQUIPE D’AGENTS</p><div class="agents"><div><b>GLOBAL DIRECTOR</b><small>Coordination des agents et synthèse Direction</small></div><div><b>GLOBAL SCOUT</b><small>Analyse des données documentées, score incomplet si preuves manquantes</small></div><div><b>GLOBAL BOOKING</b><small>Classement des pistes enregistrées, vérification obligatoire</small></div><div><b>GLOBAL MEDIA</b><small>Complétude des éléments média et du dossier</small></div><div><b>GLOBAL OPERATIONS</b><small>État des données, tâches et points de blocage</small></div></div></section><p class="footnote">Les fonctions existantes de Supabase sont utilisées. Toute prise de contact et réservation restent soumises à validation humaine.</p></section>
 <section id="artistDashboard" class="hidden"><div class="welcome"><div><p class="eyebrow">ESPACE ARTISTE · INTELLIGENCE & RÉPUTATION</p><h1 id="artistPortalName">Espace artiste</h1><p class="muted" id="artistPortalIdentity"></p></div><button id="artistSignOut" class="secondary small">Déconnexion</button></div><section class="panel"><p class="eyebrow">VEILLE DE RÉPUTATION</p><h2>Votre nom, votre image, votre contrôle.</h2><p class="muted">Configurez votre identité publique. La veille ne démarre qu’après votre consentement explicite. Vous gardez la main sur chaque validation et chaque réponse.</p><label>Nom public principal<input id="monitorPrimaryName" type="text" maxlength="160"></label><label>Alias et variantes (séparés par des virgules)<input id="monitorAliases" type="text" placeholder="Nom de scène, orthographes, ancien nom"></label><label>Projets / groupes connus<input id="monitorProjects" type="text" placeholder="Noms de projets, groupes, collaborations"></label><label>Territoires (séparés par des virgules)<input id="monitorTerritories" type="text" placeholder="France, Sénégal, Belgique…"></label><label style="display:flex;gap:10px;align-items:flex-start"><input id="monitorConsent" type="checkbox" style="width:auto;margin:2px 0 0"><span>Je confirme être l’artiste concerné(e) ou être expressément autorisé(e) à agir en son nom, et j’accepte l’activation de cette veille publique limitée.</span></label><button id="saveMonitoring">Enregistrer mon consentement et activer la veille</button><button id="disableMonitoring" class="secondary">Désactiver la veille</button><button id="scanMonitoring" class="secondary">Lancer une recherche maintenant</button><p id="monitorStatus" class="muted"></p><p class="footnote">Couverture actuelle : Google News RSS uniquement. La recherche peut manquer des résultats et ne couvre pas automatiquement Instagram, TikTok, X ou l’intégralité du web.</p></section><section class="panel"><div class="head"><div><p class="eyebrow">MENTIONS PUBLIQUES</p><h2>À vérifier par vous</h2></div><button id="refreshArtistIntel" class="secondary small">Actualiser</button></div><div id="artistMentions" class="result">Chargement…</div></section><section class="panel"><p class="eyebrow">PRESS-BOOK VIVANT</p><h2>Vos éléments validés</h2><p class="muted">Les éléments ajoutés ici restent privés. Rien n’est publié sans une étape distincte de validation et de publication.</p><div id="artistPressbook" class="result">Chargement…</div></section></section></main><footer>GLOBAL LINK © — ARTIST FIRST · TRANSPARENT · INDEPENDENT</footer></div>
 <script>
@@ -47,30 +47,35 @@ async function loadArtists(){const s=$('artistSelect');s.innerHTML='<option valu
 function renderBenchmarkPanel(benchmark){
  const selector=$('benchmarkProfileSelect');
  if(selector){
-  const previous=selector.value;
-  selector.innerHTML='';
+  const previous=selector.value;selector.innerHTML='';
   (benchmark?.profiles||[]).forEach(profile=>{const option=document.createElement('option');option.value=profile.slug;option.textContent=profile.display_name+' · '+(profile.evidence_count||0)+' preuves';selector.append(option)});
   selector.value=(benchmark?.profiles||[]).some(p=>p.slug===previous)?previous:((benchmark?.profiles||[]).find(p=>p.slug==='zefor-emerging-test')?.slug||(benchmark?.profiles||[])[0]?.slug||'');
  }
-
  const summary=$('benchmarkSummary'),root=$('benchmarkProfiles');if(!summary||!root)return;
  const profiles=benchmark?.profiles||[],runs=benchmark?.runs||[];
- const totalEvidence=profiles.reduce((n,p)=>n+(p.evidence_count||0),0);
- const vals=[['Profils',profiles.length],['Exécutions',runs.length],['Preuves',totalEvidence]];
+ const countStatus=status=>runs.filter(r=>r.run_status===status).length;
+ const vals=[['Profils',profiles.length],['Recherche vérifiée',countStatus('research_verified')],['IA réellement exécutée',countStatus('ai_completed')],['Preuves',profiles.reduce((n,p)=>n+(p.evidence_count||0),0)]];
  summary.innerHTML='';vals.forEach(([label,value])=>{const card=document.createElement('article');card.className='stat';const small=document.createElement('small');small.textContent=label;const strong=document.createElement('strong');strong.textContent=String(value);card.append(small,strong);summary.append(card)});
  root.innerHTML='';
  if(!profiles.length){root.textContent='Aucun résultat benchmark accessible avec cette session Direction.';return}
  profiles.forEach(profile=>{
   const card=document.createElement('section');card.style.padding='14px 0';card.style.borderBottom='1px solid #29251f';
   const title=document.createElement('b');title.textContent=profile.display_name||profile.slug;
-  const meta=document.createElement('div');meta.className='evidence-meta';meta.textContent=[profile.country,profile.evidence_count+' preuves',profile.agent_runs?.length+' analyses enregistrées','profil de test · non représenté'].join(' · ');
+  const meta=document.createElement('div');meta.className='evidence-meta';meta.textContent=[profile.country,profile.evidence_count+' preuves','profil de test · non représenté'].filter(Boolean).join(' · ');
   card.append(title,meta);
   const runsBox=document.createElement('div');runsBox.style.marginTop='10px';
-  (profile.agent_runs||[]).forEach(run=>{
-   const line=document.createElement('details');line.style.padding='7px 0';
-   const head=document.createElement('summary');head.textContent=run.agent_name+' · '+run.run_status+' · '+formatParisDateTime(run.created_at);
-   const pre=document.createElement('pre');pre.className='result';pre.style.maxHeight='300px';pre.style.whiteSpace='pre-wrap';pre.textContent=JSON.stringify(run.output,null,2);
-   line.append(head,pre);runsBox.append(line);
+  const latest=new Map();
+  [...(profile.agent_runs||[])].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).forEach(run=>latest.set(run.agent_name,run));
+  [...latest.values()].forEach(run=>{
+   const out=run.output||{},line=document.createElement('details');line.style.padding='9px 0';
+   const head=document.createElement('summary');head.textContent=run.agent_name+' · '+(run.run_status==='ai_completed'?'IA exécutée':run.run_status==='research_verified'?'recherche vérifiée':run.run_status)+' · '+formatParisDateTime(run.created_at);
+   line.append(head);
+   const engine=document.createElement('p');engine.className='muted';engine.textContent='Moteur : '+(out.engine||'non précisé')+' · version '+(out.version||'historique');line.append(engine);
+   (out.findings||[]).forEach(item=>{const p=document.createElement('p');p.textContent='• '+(item.claim||item.finding||JSON.stringify(item));p.style.whiteSpace='pre-wrap';line.append(p);const urls=[item.source,...(item.sources||[])].filter(x=>typeof x==='string'&&/^https?:\/\//i.test(x));[...new Set(urls)].forEach(url=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Source : '+url;a.style.display='block';a.style.overflowWrap='anywhere';line.append(a)})});
+   if(out.decision){const decision=document.createElement('p');decision.textContent='Décision : '+out.decision;decision.style.fontWeight='600';line.append(decision)}
+   const unknowns=out.unknowns||out.missing_data||out.missing_items||out.missing_inputs||out.critical_blockers||[];
+   if(unknowns.length){const p=document.createElement('p');p.textContent='À vérifier : '+unknowns.join(' · ');p.className='muted';line.append(p)}
+   runsBox.append(line);
   });
   card.append(runsBox);root.append(card);
  });
@@ -85,18 +90,7 @@ $('runGenerativeAgents')?.addEventListener('click',async()=>{
   if(!data?.success)throw new Error(data?.message||data?.error||data?.code||'Exécution non confirmée');
   status.textContent='5 agents génératifs terminés · '+data.provider_id+' / '+data.model+' · '+(data.decision||'synthèse Direction enregistrée');
   await loadDirectionDashboard();
- }catch(e){status.textContent='IA non exécutée : '+(e?.message||'erreur inconnue')+'. Les analyses déterministes restent disponibles.'}
- finally{button.disabled=false}
-});
-$('runBenchmark')?.addEventListener('click',async()=>{
- const button=$('runBenchmark'),status=$('benchmarkStatus');button.disabled=true;status.textContent='Exécution des analyses benchmark…';
- try{
-  const {data,error}=await db.functions.invoke('global-benchmark-runner',{body:{}});
-  if(error)throw new Error(error.message||'Fonction benchmark indisponible');
-  if(!data?.success)throw new Error(data?.error||'Exécution non confirmée');
-  status.textContent=(data.agent_runs_created||0)+' analyses enregistrées · '+(data.profiles_processed||0)+' profils · moteur '+(data.engine||'benchmark');
-  await loadDirectionDashboard();
- }catch(e){status.textContent='Exécution non confirmée : '+(e?.message||'erreur inconnue')+'. Consultez les journaux Supabase.'}
+ }catch(e){status.textContent='IA non exécutée : '+(e?.message||'erreur inconnue')+'. Aucun résultat IA ne sera simulé ; les recherches vérifiées restent consultables.'}
  finally{button.disabled=false}
 });
 async function loadDirectionDashboard(){
