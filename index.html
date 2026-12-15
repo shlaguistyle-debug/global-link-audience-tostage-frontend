@@ -151,7 +151,7 @@ $('submitScoutObservation').onclick=async()=>{
   daily_views:optionalNumber('scoutEntryViews'),source_url:val('scoutEntryUrl'),
   attribution_text:val('scoutEntryAttribution'),caveat:val('scoutEntryCaveat')
  };
- if(Object.values(body).some(v=>v===null||v==='')){status.textContent='Complète les champs obligatoires, notamment la date, la source HTTPS, l’attribution et la réserve.';return}
+ if(['profile_slug','source_key','artist_name_as_published','track_title','platform','chart_name','territory','territory_level','chart_date','source_url','attribution_text','caveat'].some(k=>!body[k])){status.textContent='Complète les champs obligatoires, notamment la date, la source HTTPS, l’attribution et la réserve.';return}
  button.disabled=true;status.textContent='Vérification des droits Direction et enregistrement…';
  try{
   const {data,error}=await db.functions.invoke('global-scout-observation-ingest',{body});
