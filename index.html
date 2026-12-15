@@ -54,7 +54,7 @@ function renderBenchmarkPanel(benchmark){
  const summary=$('benchmarkSummary'),root=$('benchmarkProfiles');if(!summary||!root)return;
  const profiles=benchmark?.profiles||[],runs=benchmark?.runs||[];
  const countStatus=status=>runs.filter(r=>r.run_status===status).length;
- const vals=[['Profils',profiles.length],['Recherche vérifiée',countStatus('research_verified')],['IA réellement exécutée',countStatus('ai_completed')],['Preuves',profiles.reduce((n,p)=>n+(p.evidence_count||0),0)]];
+ const vals=[['Profils',profiles.length],['Recherche vérifiée',countStatus('research_verified')],['Analyses spécialisées',countStatus('rules_evaluated')],['IA générative',countStatus('ai_completed')],['Preuves',profiles.reduce((n,p)=>n+(p.evidence_count||0),0)]];
  summary.innerHTML='';vals.forEach(([label,value])=>{const card=document.createElement('article');card.className='stat';const small=document.createElement('small');small.textContent=label;const strong=document.createElement('strong');strong.textContent=String(value);card.append(small,strong);summary.append(card)});
  root.innerHTML='';
  if(!profiles.length){root.textContent='Aucun résultat benchmark accessible avec cette session Direction.';return}
@@ -68,7 +68,7 @@ function renderBenchmarkPanel(benchmark){
   [...(profile.agent_runs||[])].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).forEach(run=>latest.set(run.agent_name,run));
   [...latest.values()].forEach(run=>{
    const out=run.output||{},line=document.createElement('details');line.style.padding='9px 0';
-   const head=document.createElement('summary');head.textContent=run.agent_name+' · '+(run.run_status==='ai_completed'?'IA exécutée':run.run_status==='research_verified'?'recherche vérifiée':run.run_status)+' · '+formatParisDateTime(run.created_at);
+   const head=document.createElement('summary');head.textContent=run.agent_name+' · '+(run.run_status==='ai_completed'?'IA exécutée':run.run_status==='research_verified'?'recherche vérifiée':run.run_status==='rules_evaluated'?'analyse spécialisée':run.run_status)+' · '+formatParisDateTime(run.created_at);
    line.append(head);
    const engine=document.createElement('p');engine.className='muted';engine.textContent='Moteur : '+(out.engine||'non précisé')+' · version '+(out.version||'historique');line.append(engine);
    (out.findings||[]).forEach(item=>{const p=document.createElement('p');p.textContent='• '+(item.claim||item.finding||JSON.stringify(item));p.style.whiteSpace='pre-wrap';line.append(p);const urls=[item.source,...(item.sources||[])].filter(x=>typeof x==='string'&&/^https?:\/\//i.test(x));[...new Set(urls)].forEach(url=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Source : '+url;a.style.display='block';a.style.overflowWrap='anywhere';line.append(a)})});
